@@ -2,7 +2,7 @@
     "name": "ICTERP Education: Student and Parent Portal",
     "summary": "Students and parents see timetable, attendance, results, assignments, fees and library loans in the portal",
     "description": "Adds an Education section to the ICTERP customer portal for students and parents. See README.md.",
-    "version": "19.0.1.1.0",
+    "version": "19.0.1.1.1",
     "category": "Education",
     "author": "ICT Innovations",
     "website": "https://icterp.com",

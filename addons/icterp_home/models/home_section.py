@@ -1,4 +1,8 @@
+import logging
+
 from odoo import api, fields, models
+
+_logger = logging.getLogger(__name__)
 
 # Sections created on install. Menus are matched by xmlid when the app is installed;
 # prefixes also pull in apps installed later (for example a new education app).
@@ -40,6 +44,10 @@ class IcterpHomeSection(models.Model):
         string="Also include apps from modules starting with",
         help="Comma-separated, for example openeducat_. Apps installed later whose module "
              "name starts with one of these join this section automatically.")
+    default_key = fields.Char(
+        readonly=True, copy=False,
+        help="Name of the built-in section this one was created from. Apps from that "
+             "section's list that get installed later are added here automatically.")
 
     @api.model
     def _icterp_create_defaults(self):
@@ -57,7 +65,51 @@ class IcterpHomeSection(models.Model):
             self.create({
                 "name": name, "hint": hint, "sequence": seq * 10,
                 "menu_ids": [(6, 0, menus.ids)], "module_prefixes": prefixes,
+                "default_key": name,
             })
+        self._icterp_place_new_apps()
+
+    @api.model
+    def _icterp_place_new_apps(self):
+        """Put apps from the built-in lists into their section once they are installed.
+
+        Sections are created when icterp_home installs. On a fresh database the other
+        apps often install later in the same run, or months later, and used to end up
+        under "More apps". Each app is placed once: an app the admin takes out of a
+        section is remembered in icterp_home.placed and never put back.
+        """
+        Section = self.sudo().with_context(active_test=False)
+        sections = Section.search([])
+        if not sections:
+            return
+        param = self.env["ir.config_parameter"].sudo()
+        placed = set(filter(None, (param.get_param("icterp_home.placed") or "").split(",")))
+        taken = sections.mapped("menu_ids")
+        before = set(placed)
+        for name, _hint, xmlids, _prefixes in DEFAULT_SECTIONS:
+            section = sections.filtered(lambda s: s.default_key == name)[:1]                 or sections.filtered(lambda s: not s.default_key and s.name == name)[:1]
+            for xmlid in xmlids:
+                menu = self.env.ref(xmlid, raise_if_not_found=False)
+                if not menu or menu._name != "ir.ui.menu":
+                    continue
+                if menu in taken:
+                    placed.add(xmlid)
+                elif xmlid not in placed and section:
+                    section.menu_ids = [(4, menu.id)]
+                    taken |= menu
+                    placed.add(xmlid)
+        if placed != before:
+            param.set_param("icterp_home.placed", ",".join(sorted(placed)))
+        self._icterp_sync_prefix_menus()
+
+    def _register_hook(self):
+        # Runs after every registry load, so after the install run that added new apps.
+        super()._register_hook()
+        try:
+            with self.env.cr.savepoint():
+                self._icterp_place_new_apps()
+        except Exception:  # never block the server from starting over home tiles
+            _logger.exception("icterp_home: could not place newly installed apps")
 
     @api.model
     def _icterp_sync_prefix_menus(self):

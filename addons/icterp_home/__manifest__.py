@@ -1,7 +1,7 @@
 {
     "name": "ICTERP Home",
     "summary": "App home page with grouped tiles, opened after sign-in",
-    "version": "19.0.1.0.1",
+    "version": "19.0.1.0.2",
     "license": "LGPL-3",
     "author": "ICT Innovations",
     "depends": ["web", "base_setup", "icterp_branding"],

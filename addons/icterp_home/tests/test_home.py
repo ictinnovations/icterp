@@ -117,3 +117,30 @@ class TestIcterpHome(TransactionCase):
         self.env["res.config.settings"].create({}).action_icterp_home_sections()
         edu = self.Section.search([("name", "=", "Education")])
         self.assertIn(students, edu.menu_ids)
+
+    def test_apps_installed_later_join_their_section(self):
+        # Fresh-install bug: apps installed after icterp_home landed in "More apps".
+        apps = self.env.ref("base.menu_management")
+        admin_section = self.Section.search([("default_key", "=", "Administration")])             or self.Section.search([("name", "=", "Administration")])
+        self.assertTrue(admin_section)
+        param = self.env["ir.config_parameter"].sudo()
+        # Pretend Apps was installed after the sections were built.
+        admin_section.menu_ids = [(3, apps.id)]
+        param.set_param("icterp_home.placed", "")
+        self.Section._icterp_place_new_apps()
+        self.assertIn(apps, admin_section.menu_ids)
+        self.assertIn("base.menu_management", param.get_param("icterp_home.placed"))
+        # An app the admin takes out is not put back.
+        admin_section.menu_ids = [(3, apps.id)]
+        self.Section._icterp_place_new_apps()
+        self.assertNotIn(apps, admin_section.menu_ids)
+
+    def test_fresh_defaults_hold_installed_apps(self):
+        self.Section.with_context(active_test=False).search([]).unlink()
+        self.env["ir.config_parameter"].sudo().set_param("icterp_home.placed", "")
+        self.Section._icterp_create_defaults()
+        admin_section = self.Section.search([("default_key", "=", "Administration")])
+        self.assertIn(self.env.ref("base.menu_administration"), admin_section.menu_ids)
+        sales = self.env.ref("sale.sale_menu_root", raise_if_not_found=False)
+        if sales:
+            self.assertIn(sales, self.Section.search([("default_key", "=", "Sales and customers")]).menu_ids)

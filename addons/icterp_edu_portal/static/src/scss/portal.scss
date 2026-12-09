@@ -23,3 +23,5 @@
     border-radius: 0 6px 6px 0;
 }
 .o_icterp_edu_card:hover { box-shadow: 0 6px 18px rgba(0, 0, 0, .08); }
+// Portal home card icon: our icons are 512px PNGs and Odoo's card shows them at natural size.
+.o_portal_icon img[src*="/icterp_"] { width: 64px; height: 64px; object-fit: contain; }
