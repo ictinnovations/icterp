@@ -1,6 +1,6 @@
 # ICTERP Community for Odoo 19
 
-ICTERP is open source ERP built on [Odoo Community 19](https://github.com/odoo/odoo). This repository holds the ICTERP Community modules: branding, the app home page, the education suite (from admissions to GPA, fee challans, date sheets and OBE) and payroll. Calling, campaigns and live chat come from our ICTContact and ICTDesk products, which connect to ICTERP Enterprise.
+ICTERP is open source ERP built on [Odoo Community 19](https://github.com/odoo/odoo). This repository holds the ICTERP Community modules: branding, the app home page, the education suite (from admissions to GPA, fee challans, date sheets and OBE) and payroll, plus a script that adds full accounting. Calling, campaigns and live chat come from our ICTContact and ICTDesk products, which connect to ICTERP Enterprise.
 
 Everything here is released under the LGPL-3, the same licence as Odoo Community.
 
@@ -26,6 +26,7 @@ Odoo Community is an excellent base, but several things people expect from an ER
 |---|---|---|
 | App home page after sign-in | No (Enterprise only) | Yes: grouped app tiles, configurable from Settings |
 | Payroll | No (Enterprise only) | Yes: salary structures, payslips and batches (OCA Payroll) |
+| Full accounting | No: invoicing only, the Accounting app is Enterprise | Yes: Profit and Loss, Balance Sheet, General Ledger, Trial Balance, aged balances, bank reconciliation, budgets, assets, fiscal years and lock dates, follow-ups (Odoo Mates Accounting) |
 | Your own name and look | Odoo branding, links to odoo.com | ICTERP name, icons, colours and emails; odoo.com links and upsells removed |
 | School, college and university management | No | Yes: students, admissions, timetable, attendance, exams, fees and library |
 | Student and parent portal | No | Yes: timetable, attendance, results, assignments, fees and challans |
@@ -75,13 +76,14 @@ Prices and packages: [icterp.com/packages](https://icterp.com/packages/)
 git clone https://github.com/ictinnovations/icterp.git && cd icterp
 bash tools/vendor-openeducat.sh addons-vendor/openeducat    # only if you want the education apps
 bash tools/fetch-oca-payroll.sh addons-vendor/payroll         # only if you want payroll
-mkdir -p addons-vendor/openeducat addons-vendor/payroll     # empty folders are fine
+bash tools/fetch-odoomates-accounting.sh addons-vendor/accounting   # only if you want full accounting
+mkdir -p addons-vendor/openeducat addons-vendor/payroll addons-vendor/accounting   # empty folders are fine
 cp .env.example .env            # set a database password
 cp config/odoo.conf.example config/odoo.conf   # use the same password as db_password
 docker compose up -d
 ```
 
-Open http://localhost:8069, create a database, then install **ICTERP Branding** and **ICTERP Home** from Apps, followed by any other module you need.
+Open http://localhost:8069, create a database, then install **ICTERP Branding** and **ICTERP Home** from Apps, followed by any other module you need. For full accounting install **Accounting** (`om_account_accountant`).
 
 ## Running the tests
 
@@ -103,11 +105,12 @@ ICTERP stands on the work of these open source projects:
 - [Odoo Community](https://github.com/odoo/odoo) by Odoo S.A., LGPL-3. The core ERP platform and its business apps.
 - [OpenEduCat Community](https://github.com/openeducat/openeducat_erp) by OpenEduCat Inc., LGPL-3. The base of the education apps.
 - [OCA Payroll](https://github.com/OCA/payroll) by the Odoo Community Association, LGPL-3. The payroll engine behind ICTERP Payroll.
+- [Odoo Mates Accounting](https://github.com/odoomates/odooapps) by Odoo Mates, LGPL-3. Full accounting for Odoo Community (`om_account_accountant` and the modules it needs).
 
-Our modules extend these projects. Odoo Community and OCA Payroll are used unchanged. The OpenEduCat fetch script swaps the app icons and display names and turns off its usage reporting; its copyright headers and licence files stay exactly as they are.
+Our modules extend these projects. Odoo Community, OCA Payroll and Odoo Mates Accounting are used unchanged. The OpenEduCat fetch script swaps the app icons and display names and turns off its usage reporting; its copyright headers and licence files stay exactly as they are.
 
 ## Licence
 
-LGPL-3.0. See [COPYING.LESSER](COPYING.LESSER) and [COPYING](COPYING). OpenEduCat Community and OCA Payroll are fetched from their own repositories under their own LGPL-3 licences and are not bundled here.
+LGPL-3.0. See [COPYING.LESSER](COPYING.LESSER) and [COPYING](COPYING). OpenEduCat Community, OCA Payroll and Odoo Mates Accounting are fetched from their own repositories under their own LGPL-3 licences and are not bundled here.
 
 ICTERP is built and supported by [ICT Innovations](https://www.ictinnovations.com) and maintained by Tahir Almas. More of our open source work: [ictinnovations.com/projects](https://ictinnovations.com/projects/). Odoo is a trademark of Odoo S.A.; ICTERP is not affiliated with Odoo S.A.

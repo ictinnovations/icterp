@@ -1,7 +1,7 @@
 {
     "name": "ICTERP Branding",
     "summary": "ICTERP name, colours, icons and wording in place of the Odoo branding",
-    "version": "19.0.1.3.0",
+    "version": "19.0.1.3.1",
     "license": "LGPL-3",
     "author": "ICT Innovations",
     "depends": ["web", "base_setup", "mail", "auth_signup"],

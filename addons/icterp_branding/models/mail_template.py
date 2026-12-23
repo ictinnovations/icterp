@@ -29,6 +29,9 @@ class MailTemplate(models.Model):
         <record> here would be skipped on upgrade; this runs on every install/upgrade.
         """
         for template in self.with_context(active_test=False).sudo().search([]):
+            # a module upgraded alone can run before the template's model is loaded (crm.lead): skip it this time
+            if template.model and template.model not in self.env:
+                continue
             vals = {}
             for field in ("subject", "body_html"):
                 text = template[field]

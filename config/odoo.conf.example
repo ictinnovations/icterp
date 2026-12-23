@@ -1,5 +1,5 @@
 [options]
-addons_path = /mnt/extra-addons/vendor/openeducat,/mnt/extra-addons/vendor/payroll,/mnt/extra-addons/icterp,/usr/lib/python3/dist-packages/odoo/addons
+addons_path = /mnt/extra-addons/vendor/openeducat,/mnt/extra-addons/vendor/payroll,/mnt/extra-addons/vendor/accounting,/mnt/extra-addons/icterp,/usr/lib/python3/dist-packages/odoo/addons
 db_host = db
 db_user = odoo
 db_password = change-me
