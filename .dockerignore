@@ -1,0 +1,7 @@
+.git
+.github
+.env
+addons-vendor
+config/odoo.conf
+**/__pycache__
+**/*.pyc

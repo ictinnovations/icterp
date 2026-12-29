@@ -70,7 +70,31 @@ Every module in this repository is open source and free to use. Enterprise adds 
 
 Prices and packages: [icterp.com/packages](https://icterp.com/packages/)
 
-## Quick start (Docker)
+## Run the Docker image
+
+The image `ictinnovations/icterp` (also `ghcr.io/ictinnovations/icterp`) is Odoo 19 Community with every module in this repository, the education apps, payroll and full accounting already inside. PostgreSQL runs in its own container:
+
+```bash
+docker network create icterp
+docker run -d --name icterp-db --network icterp --restart unless-stopped \
+  -e POSTGRES_USER=odoo -e POSTGRES_PASSWORD=change-me -e POSTGRES_DB=postgres \
+  -v icterp-pg:/var/lib/postgresql/data postgres:16
+docker run -d --name icterp --network icterp --restart unless-stopped -p 8069:8069 \
+  -e HOST=icterp-db -e USER=odoo -e PASSWORD=change-me \
+  -v icterp-data:/var/lib/odoo ictinnovations/icterp
+docker logs icterp 2>&1 | grep "master password"
+```
+
+Open http://localhost:8069 and create a database. The database manager asks for the master password printed by the last command; to choose your own, add `-e MASTER_PASSWORD=...` to the `docker run`. Then install **ICTERP Branding** and **ICTERP Home** from Apps, followed by any other module you need. For full accounting install **Accounting** (`om_account_accountant`).
+
+- `icterp-data` holds attachments, sessions and the master password; `icterp-pg` holds the databases. Keep both volumes when you upgrade: `docker pull ictinnovations/icterp`, remove the `icterp` container and run the same command again, then update the modules from Apps.
+- Your own modules: mount them at `/mnt/extra-addons` (`-v ./my-addons:/mnt/extra-addons`).
+- Behind a reverse proxy with HTTPS, add `-- --proxy-mode` at the end of the `docker run` command.
+- Tags: `latest` follows `main`; version tags such as `19.0.1` match the git releases.
+
+## Quick start (Docker Compose, for development)
+
+Use this when you work on the modules themselves: it mounts your checkout into the official Odoo image.
 
 ```bash
 git clone https://github.com/ictinnovations/icterp.git && cd icterp
